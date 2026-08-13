@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>Rat Race - Financial Strategy Game</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at top,#1c3a63,#091522 55%,#03080e);
+  color:white;
+  min-height:100vh;
+}
+
+header{
+  text-align:center;
+  padding:16px 12px 8px;
+}
+
+h1{
+  margin:0;
+  font-size:25px;
+}
+
+.subtitle{
+  color:#94abc5;
+  font-size:12px;
+  margin-top:4px;
+}
+
+.game{
+  max-width:850px;
+  margin:auto;
+  padding:10px;
+}
+
+.modeSelector{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.mode{
+  border:none;
+  border-radius:14px;
+  padding:14px;
+  font-weight:bold;
+  font-size:14px;
+  color:white;
+  background:#20364e;
+}
+
+.mode.active{
+  background:linear-gradient(135deg,#3d7df2,#1651ae);
+  box-shadow:0 0 0 2px rgba(255,255,255,.12);
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+
+.card{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:15px;
+  padding:12px;
+}
+
+.statTitle{
+  font-size:10px;
+  text-transform:uppercase;
+  color:#91a9c5;
+}
+
+.value{
+  font-size:23px;
+  font-weight:bold;
+  margin-top:3px;
+}
+
+.green{color:#56e39f}
+.red{color:#ff6868}
+.yellow{color:#ffd166}
+.blue{color:#64c6ff}
+
+.section{
+  margin-top:11px;
+}
+
+.roundHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+
+.roundTitle{
+  font-size:19px;
+  font-weight:bold;
+}
+
+.badge{
+  background:#273f59;
+  border-radius:20px;
+  padding:6px 10px;
+  font-size:12px;
+}
+
+.progressOuter{
+  height:12px;
+  border-radius:30px;
+  background:#09131e;
+  overflow:hidden;
+  margin-top:7px;
+}
+
+.progress{
+  height:100%;
+  background:linear-gradient(90deg,#44d49a,#f9cc5b,#ff595e);
+  width:0%;
+  transition:.25s;
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin-top:11px;
+}
+
+button{
+  border:none;
+  color:white;
+  border-radius:14px;
+  padding:14px 8px;
+  font-size:13px;
+  font-weight:bold;
+  min-height:58px;
+}
+
+.addPonzi{
+  background:linear-gradient(135deg,#ad4b1f,#df6b24);
+}
+
+.addReferral{
+  background:linear-gradient(135deg,#0b8457,#20ad72);
+}
+
+.pay{
+  background:linear-gradient(135deg,#315bb3,#487be1);
+}
+
+.next{
+  background:linear-gradient(135deg,#ad780f,#dda21b);
+}
+
+.reset{
+  background:linear-gradient(135deg,#7f2c46,#ac3658);
+}
+
+.pyramid{
+  min-height:250px;
+  overflow-x:auto;
+  text-align:center;
+}
+
+.level{
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  margin:7px 0;
+  min-width:max-content;
+}
+
+.node{
+  width:70px;
+  min-width:70px;
+  padding:8px 3px;
+  border-radius:11px;
+  background:#12273b;
+  border:1px solid #2d4a65;
+  font-size:10px;
+  position:relative;
+}
+
+.node.waiting{
+  border-color:#e8a22b;
+}
+
+.node.paid{
+  border-color:#34c989;
+  opacity:.75;
+}
+
+.node.defaulted{
+  border-color:#ef5c68;
+  background:#351a22;
+}
+
+.node .avatar{
+  font-size:22px;
+}
+
+.node small{
+  display:block;
+  color:#8fa7bf;
+  margin-top:2px;
+}
+
+.participants{
+  overflow-x:auto;
+  display:flex;
+  gap:7px;
+}
+
+.person{
+  min-width:120px;
+  background:#0d2033;
+  border:1px solid #294966;
+  border-radius:12px;
+  padding:9px;
+  font-size:11px;
+}
+
+.person strong{
+  font-size:13px;
+}
+
+.log{
+  max-height:190px;
+  overflow:auto;
+  background:#07111c;
+  border-radius:12px;
+  padding:9px;
+  font-size:12px;
+}
+
+.logItem{
+  padding:5px 0;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.info{
+  margin-top:10px;
+  padding:10px;
+  font-size:11px;
+  color:#b3c6d8;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.04);
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:30;
+  padding:20px;
+}
+
+.modal{
+  width:100%;
+  max-width:430px;
+  background:#102238;
+  border:1px solid #375774;
+  border-radius:20px;
+  padding:24px;
+  text-align:center;
+}
+
+.modal h2{
+  margin-top:0;
+}
+
+.modal button{
+  width:100%;
+  background:#2c72e5;
+}
+
+@media(min-width:650px){
+
+  .stats{
+    grid-template-columns:repeat(4,1fr);
+  }
+
+  .actions{
+    grid-template-columns:repeat(5,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🐀 RAT RACE</h1>
+  <div class="subtitle">
+    Simulador estratégico de modelos financieros
+  </div>
+</header>
+
+<div class="game">
+
+  <div class="modeSelector">
+    <button class="mode active" id="modePonzi" onclick="setMode('ponzi')">
+      🔺 Ponzi / Pirámide
+    </button>
+
+    <button class="mode" id="modeReferral" onclick="setMode('referral')">
+      🤝 Referidos
+    </button>
+  </div>
+
+  <div class="stats">
+
+    <div class="card">
+      <div class="statTitle">Caja</div>
+      <div class="value green" id="cash">€0</div>
+    </div>
+
+    <div class="card">
+      <div class="statTitle">Obligaciones</div>
+      <div class="value red" id="debt">€0</div>
+    </div>
+
+    <div class="card">
+      <div class="statTitle">Participantes</div>
+      <div class="value blue" id="people">0</div>
+    </div>
+
+    <div class="card">
+      <div class="statTitle">Balance neto</div>
+      <div class="value yellow" id="net">€0</div>
+    </div>
+
+  </div>
+
+  <div class="card section">
+
+    <div class="roundHeader">
+      <div class="roundTitle">
+        Ronda <span id="round">1</span>
+      </div>
+
+      <div class="badge" id="risk">
+        Riesgo bajo
+      </div>
+    </div>
+
+    <div style="font-size:11px;color:#91a9c5">
+      Presión financiera
+    </div>
+
+    <div class="progressOuter">
+      <div class="progress" id="pressure"></div>
+    </div>
+
+  </div>
+
+  <div class="actions">
+
+    <button class="addPonzi" onclick="addPonziParticipant()">
+      👤 Nuevo Ponzi<br>+€20
+    </button>
+
+    <button class="addReferral" onclick="addReferralClient()">
+      🤝 Referido<br>+€25
+    </button>
+
+    <button class="pay" onclick="payNextParticipant()">
+      💸 Pagar<br>siguiente
+    </button>
+
+    <button class="next" onclick="nextRound()">
+      🎲 Siguiente<br>ronda
+    </button>
+
+    <button class="reset" onclick="resetGame()">
+      🔄 Reiniciar
+    </button>
+
+  </div>
+
+  <div class="card section">
+
+    <h3>🔺 Pirámide / Cadena</h3>
+
+    <div class="pyramid" id="pyramid">
+      <div style="color:#68839f;font-size:12px">
+        Añade participantes para formar la estructura.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card section">
+
+    <h3>👥 Detalle de participantes</h3>
+
+    <div class="participants" id="participants"></div>
+
+  </div>
+
+  <div class="card section">
+
+    <h3>📊 Eventos</h3>
+
+    <div class="log" id="log">
+      <div class="logItem">
+        🎮 Partida iniciada.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="info">
+    ⚠️ Juego educativo. El modo Ponzi modela una estructura ficticia
+    en la que las entradas nuevas pueden utilizarse para pagar
+    obligaciones anteriores. El modo Referidos simula un modelo
+    comercial con ingreso, comisión y margen.
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Fin de partida</h2>
+    <p id="modalText"></p>
+    <button onclick="resetGame()">Nueva partida</button>
+  </div>
+</div>
+
+<script>
+
+let mode = "ponzi";
+
+let cash = 0;
+let obligations = 0;
+
+let participants = [];
+
+let round = 1;
+
+let totalIncome = 0;
+let totalPaid = 0;
+
+let collapsed = false;
+
+let nextId = 1;
+
+function money(n){
+  return "€" + Math.round(n);
+}
+
+function log(text){
+
+  const box = document.getElementById("log");
+
+  const div = document.createElement("div");
+  div.className = "logItem";
+
+  div.innerHTML = text;
+
+  box.prepend(div);
+}
+
+function setMode(newMode){
+
+  mode = newMode;
+
+  document.getElementById("modePonzi")
+    .classList.toggle("active",mode==="ponzi");
+
+  document.getElementById("modeReferral")
+    .classList.toggle("active",mode==="referral");
+
+  log(
+    mode === "ponzi"
+      ? "🔺 Modo Ponzi seleccionado."
+      : "🤝 Modo Referidos seleccionado."
+  );
+}
+
+function addPonziParticipant(){
+
+  if(collapsed) return;
+
+  mode = "ponzi";
+  setMode("ponzi");
+
+  const p = {
+
+    id:nextId++,
+
+    type:"ponzi",
+
+    paidIn:20,
+
+    promised:25,
+
+    status:"waiting",
+
+    roundJoined:round
+
+  };
+
+  participants.push(p);
+
+  cash += 20;
+  totalIncome += 20;
+
+  obligations += 25;
+
+  log(
+    "👤 Participante #"+p.id+
+    " aporta <b>€20</b>. "+
+    "Se genera una obligación futura de <b>€25</b>."
+  );
+
+  update();
+}
+
+function addReferralClient(){
+
+  if(collapsed) return;
+
+  mode = "referral";
+  setMode("referral");
+
+  const sale = 25;
+  const commission = 5;
+  const margin = 20;
+
+  cash += margin;
+  totalIncome += margin;
+
+  const p = {
+
+    id:nextId++,
+
+    type:"referral",
+
+    paidIn:sale,
+
+    promised:commission,
+
+    status:"paid",
+
+    roundJoined:round
+
+  };
+
+  participants.push(p);
+
+  log(
+    "🤝 Cliente referido #"+p.id+
+    " paga <b>€25</b>. "+
+    "Comisión: <b>€5</b>. "+
+    "Margen para el negocio: <b>€20</b>."
+  );
+
+  update();
+}
+
+function getNextWaiting(){
+
+  return participants.find(
+    p => p.type==="ponzi" && p.status==="waiting"
+  );
+}
+
+function payNextParticipant(){
+
+  if(collapsed) return;
+
+  const p = getNextWaiting();
+
+  if(!p){
+
+    log(
+      "ℹ️ No hay participantes Ponzi pendientes de pago."
+    );
+
+    return;
+  }
+
+  if(cash >= p.promised){
+
+    cash -= p.promised;
+
+    obligations -= p.promised;
+
+    totalPaid += p.promised;
+
+    p.status = "paid";
+
+    log(
+      "💸 Se paga a participante #"+p.id+
+      ": <b>"+money(p.promised)+"</b>. "+
+      "Caja restante: <b>"+money(cash)+"</b>."
+    );
+
+  }else{
+
+    log(
+      "🚨 No hay caja suficiente para pagar al participante #"+
+      p.id+
+      ". Faltan <b>"+
+      money(p.promised-cash)+
+      "</b>."
+    );
+
+    p.status = "defaulted";
+
+    collapse(
+      "El participante #"+p.id+
+      " debía recibir "+money(p.promised)+
+      ", pero solo había "+money(cash)+
+      " en caja."
+    );
+  }
+
+  update();
+}
+
+function nextRound(){
+
+  if(collapsed) return;
+
+  round++;
+
+  randomEvent();
+
+  /*
+    A medida que pasan rondas,
+    algunos participantes se impacientan.
+  */
+
+  const waiting = participants.filter(
+    p => p.type==="ponzi" && p.status==="waiting"
+  );
+
+  waiting.forEach(p=>{
+
+    const age = round - p.roundJoined;
+
+    if(age >= 4 && Math.random() < .22){
+
+      obligations += 5;
+      p.promised += 5;
+
+      log(
+        "😬 Participante #"+p.id+
+        " lleva varias rondas esperando. "+
+        "Su obligación aumenta <b>€5</b>."
+      );
+    }
+  });
+
+  if(round >= 25){
+
+    finishGame();
+  }
+
+  update();
+}
+
+function randomEvent(){
+
+  const r = Math.random();
+
+  if(r < .15){
+
+    cash += 5;
+
+    log(
+      "🍀 Ingreso extraordinario: <b>+€5</b>."
+    );
+
+  }else if(r < .28){
+
+    const loss = Math.min(cash,5);
+
+    cash -= loss;
+
+    log(
+      "🧾 Gastos operativos: <b>-"+
+      money(loss)+
+      "</b>."
+    );
+
+  }else if(r < .38){
+
+    log(
+      "📰 Rumores en el mercado. "+
+      "Los nuevos participantes dudan."
+    );
+
+  }else if(r < .47){
+
+    const pending = getNextWaiting();
+
+    if(pending){
+
+      pending.promised += 5;
+      obligations += 5;
+
+      log(
+        "📈 El participante #"+
+        pending.id+
+        " exige mayor retorno. Obligación <b>+€5</b>."
+      );
+    }
+
+  }else{
+
+    log(
+      "➡️ Ronda estable. Sin eventos importantes."
+    );
+  }
+}
+
+function update(){
+
+  const net = cash - obligations;
+
+  document.getElementById("cash").innerText =
+    money(cash);
+
+  document.getElementById("debt").innerText =
+    money(obligations);
+
+  document.getElementById("people").innerText =
+    participants.length;
+
+  const netEl =
+    document.getElementById("net");
+
+  netEl.innerText = money(net);
+
+  netEl.className =
+    "value " +
+    (
+      net < 0
+      ? "red"
+      : net > 0
+      ? "green"
+      : "yellow"
+    );
+
+  document.getElementById("round").innerText =
+    round;
+
+  let pressure = 0;
+
+  if(obligations > 0){
+
+    if(cash <= 0){
+
+      pressure = 100;
+
+    }else{
+
+      pressure =
+        Math.min(
+          100,
+          (obligations / cash) * 65
+        );
+    }
+  }
+
+  document.getElementById("pressure")
+    .style.width = pressure+"%";
+
+  const risk =
+    document.getElementById("risk");
+
+  if(pressure < 35){
+
+    risk.innerText = "Riesgo bajo";
+
+  }else if(pressure < 70){
+
+    risk.innerText = "Riesgo medio";
+
+  }else{
+
+    risk.innerText = "Riesgo crítico";
+  }
+
+  drawParticipants();
+  drawPyramid();
+}
+
+function drawParticipants(){
+
+  const box =
+    document.getElementById("participants");
+
+  if(participants.length===0){
+
+    box.innerHTML =
+      '<div style="color:#68839f;font-size:12px">'+
+      'Todavía no hay participantes.'+
+      '</div>';
+
+    return;
+  }
+
+  box.innerHTML = "";
+
+  participants.forEach(p=>{
+
+    const div =
+      document.createElement("div");
+
+    div.className = "person";
+
+    let status = "";
+
+    if(p.status==="waiting"){
+      status="⏳ Pendiente";
+    }
+
+    if(p.status==="paid"){
+      status="✅ Pagado";
+    }
+
+    if(p.status==="defaulted"){
+      status="❌ Impago";
+    }
+
+    const type =
+      p.type==="ponzi"
+      ? "🔺 Ponzi"
+      : "🤝 Referido";
+
+    div.innerHTML =
+
+      "<strong>#"+p.id+"</strong><br>"+
+      type+
+      "<br><br>"+
+      "Entrada: "+money(p.paidIn)+
+      "<br>"+
+      (
+        p.type==="ponzi"
+        ? "Promesa: "+money(p.promised)
+        : "Comisión: "+money(p.promised)
+      )+
+      "<br>"+
+      status;
+
+    box.appendChild(div);
+  });
+}
+
+function drawPyramid(){
+
+  const box =
+    document.getElementById("pyramid");
+
+  const ponzi =
+    participants.filter(
+      p => p.type==="ponzi"
+    );
+
+  if(ponzi.length===0){
+
+    box.innerHTML =
+      '<div style="color:#68839f;font-size:12px">'+
+      'Todavía no existe estructura piramidal.'+
+      '</div>';
+
+    return;
+  }
+
+  box.innerHTML = "";
+
+  let index = 0;
+  let levelSize = 1;
+
+  while(index < ponzi.length){
+
+    const level =
+      document.createElement("div");
+
+    level.className = "level";
+
+    for(
+      let i=0;
+      i<levelSize && index<ponzi.length;
+      i++
+    ){
+
+      const p = ponzi[index];
+
+      const node =
+        document.createElement("div");
+
+      node.className =
+        "node "+p.status;
+
+      node.innerHTML =
+        '<div class="avatar">👤</div>'+
+        "<b>#"+p.id+"</b>"+
+        "<small>"+
+        (
+          p.status==="waiting"
+          ? "Esperando"
+          : p.status==="paid"
+          ? "Pagado"
+          : "Impago"
+        )+
+        "</small>";
+
+      level.appendChild(node);
+
+      index++;
+    }
+
+    box.appendChild(level);
+
+    levelSize *= 2;
+  }
+}
+
+function collapse(text){
+
+  collapsed = true;
+
+  document.getElementById("modalTitle")
+    .innerText =
+    "💥 SISTEMA COLAPSADO";
+
+  document.getElementById("modalText")
+    .innerHTML =
+
+    text+
+    "<br><br>"+
+    "Ronda: <b>"+round+"</b><br>"+
+    "Caja: <b>"+money(cash)+"</b><br>"+
+    "Obligaciones: <b>"+
+    money(obligations)+
+    "</b>";
+
+  document.getElementById("overlay")
+    .style.display = "flex";
+}
+
+function finishGame(){
+
+  collapsed = true;
+
+  const paid =
+    participants.filter(
+      p => p.status==="paid"
+    ).length;
+
+  const pending =
+    participants.filter(
+      p => p.status==="waiting"
+    ).length;
+
+  document.getElementById("modalTitle")
+    .innerText =
+    "🏁 FIN DE LA SIMULACIÓN";
+
+  document.getElementById("modalText")
+    .innerHTML =
+
+    "Llegaste a la ronda <b>"+
+    round+
+    "</b>.<br><br>"+
+    "Caja: <b>"+money(cash)+"</b><br>"+
+    "Obligaciones: <b>"+
+    money(obligations)+
+    "</b><br>"+
+    "Pagados: <b>"+paid+"</b><br>"+
+    "Pendientes: <b>"+pending+"</b>";
+
+  document.getElementById("overlay")
+    .style.display = "flex";
+}
+
+function resetGame(){
+
+  mode = "ponzi";
+
+  cash = 0;
+  obligations = 0;
+
+  participants = [];
+
+  round = 1;
+
+  totalIncome = 0;
+  totalPaid = 0;
+
+  collapsed = false;
+
+  nextId = 1;
+
+  document.getElementById("overlay")
+    .style.display = "none";
+
+  document.getElementById("log")
+    .innerHTML =
+    '<div class="logItem">🎮 Nueva partida.</div>';
+
+  setMode("ponzi");
+
+  update();
+}
+
+update();
+
+</script>
+
+</body>
+</html>
